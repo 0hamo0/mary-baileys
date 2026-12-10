@@ -47,16 +47,7 @@ jobs:
 
       - name: Publish to npm
         if: steps.check.outputs.exists == 'false' && env.NODE_AUTH_TOKEN != ''
-        run: |
-          if ! npm whoami; then
-            echo "::error title=npm publish failed::NPM_TOKEN is set but npm authentication failed. Create an Automation access token on npmjs.com (Profile → Access Tokens → Generate New Token → type: Automation) and replace the NPM_TOKEN secret in repo Settings → Secrets."
-            exit 1
-          fi
-          set -o pipefail
-          if ! npm publish 2>&1 | tee pub.log; then
-            echo "::error title=npm publish failed::$(tail -3 pub.log | tr '\n' ' ' | cut -c1-400)"
-            exit 1
-          fi
+        run: npm publish
 
       - name: Warn if publish was skipped
         if: steps.check.outputs.exists == 'false' && env.NODE_AUTH_TOKEN == ''
