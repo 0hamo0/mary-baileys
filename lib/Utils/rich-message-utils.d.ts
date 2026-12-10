@@ -1,12 +1,13 @@
-export function tokenizeCode(code: any, language?: string): {
-    highlightType: any;
+import { CodeHighlightType } from '../Types/RichType.js';
+export declare const tokenizeCode: (code: any, language?: string) => {
+    highlightType: CodeHighlightType;
     codeContent: string | undefined;
 }[];
-export function toUnified(submessages: any, uuid: any): {
+export declare const toUnified: (submessages: any, uuid: any) => {
     response_id: any;
     sections: any;
 };
-export function prepareRichResponseMessage(content: any): {
+export declare const prepareRichResponseMessage: (content: any) => {
     messageContextInfo: {
         botMetadata: {
             verificationMetadata: {
@@ -25,9 +26,9 @@ export function prepareRichResponseMessage(content: any): {
         };
     };
 };
-export function botMetadataSignature(): Uint8Array<ArrayBuffer>;
-export function botMetadataCertificate(length?: number): Uint8Array<ArrayBuffer>;
-export function wrapToBotForwardedMessage(richResponseMessage: any): {
+export declare const botMetadataSignature: () => Uint8Array<ArrayBuffer>;
+export declare const botMetadataCertificate: (length?: number) => Uint8Array<ArrayBuffer>;
+export declare const wrapToBotForwardedMessage: (richResponseMessage: any) => {
     messageContextInfo: {
         botMetadata: {
             verificationMetadata: {
@@ -46,3 +47,4 @@ export function wrapToBotForwardedMessage(richResponseMessage: any): {
         };
     };
 };
+//# sourceMappingURL=rich-message-utils.d.ts.map

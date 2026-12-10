@@ -69,5 +69,5 @@ export type CurveKeyPair = {
     private: Uint8Array;
     public: Uint8Array;
 };
-//# sourceMappingURL=index.d.ts.map
 export * from './RichType.js';
+//# sourceMappingURL=index.d.ts.map

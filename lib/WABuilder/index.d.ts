@@ -88,7 +88,7 @@ declare class Toolkit {
             };
         })[];
     };
-    static resize(buffer: any, x: any, y: any, fit?: string): Promise<any>;
+    static resize(buffer: any, x: any, y: any, fit?: string, format?: string): Promise<any>;
     static waitAllPromises(input: any): Promise<any>;
     static fetchBuffer(url: any, options?: {}, config?: {}): Promise<Buffer<ArrayBuffer>>;
     static resolveLatexDimensions(url: any, font_height: any): Promise<{
@@ -124,7 +124,7 @@ declare class BaseBuilder {
     setFooter(footer: any): this;
     setContextInfo(obj: any): this;
     addPayload(obj: any): this;
-    static resize(buffer: any, x: any, y: any, fit?: string): Promise<any>;
+    static resize(buffer: any, x: any, y: any, fit?: string, format?: string): Promise<any>;
     static fetchBuffer(url: any, options?: {}, config?: {}): Promise<Buffer<ArrayBuffer>>;
 }
 declare class Button extends BaseBuilder {
@@ -195,6 +195,16 @@ declare class ButtonV2 extends BaseBuilder {
     addRawButton(obj: any): this;
     setThumbnail(path: any): this;
     setMedia(obj: any): this;
+    /**
+     * Sends a real image as the button header (headerType IMAGE).
+     * Accepts a URL string or a Buffer.
+     */
+    setImage(path: any, options?: {}): Promise<this>;
+    /**
+     * Sends the image as a map attachment (locationMessage header, headerType 6):
+     * WhatsApp renders the jpegThumbnail on top of the message — the classic
+     * "image as map" menu style — with the reply buttons side by side below it.
+     */
     setLocation(thumbnail: any, name?: string, address?: string): Promise<this>;
     build(jid: any, { mentions, ...options }?: {}): Promise<import("../index.js").WAMessage>;
     send(jid: any, { ...options }?: {}): Promise<import("../index.js").WAMessage>;

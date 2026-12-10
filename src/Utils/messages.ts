@@ -719,7 +719,7 @@ export const generateWAMessageContent = async (
 		const buttonsMessage: any = {
 			buttons: (message as any).buttons.map((b: any) => ({
 				...b,
-				type: proto.Message.ButtonsMessage.Button.Type.RESPONSE
+				type: b.type ?? proto.Message.ButtonsMessage.Button.Type.RESPONSE
 			}))
 		}
 		if ('text' in message) {
@@ -727,9 +727,16 @@ export const generateWAMessageContent = async (
 			buttonsMessage.headerType = ButtonType.EMPTY
 		} else {
 			if ('caption' in message) buttonsMessage.contentText = (message as any).caption
-			const type = Object.keys(m)[0]!.replace('Message', '').toUpperCase()
-			buttonsMessage.headerType = (ButtonType as any)[type]
-			Object.assign(buttonsMessage, m)
+			// pick the header from the media payload (imageMessage, videoMessage,
+			// documentMessage, locationMessage, ...) and map it to its HeaderType
+			const headerKey = Object.keys(m).find(k => (ButtonType as any)[k.replace('Message', '').toUpperCase()] !== undefined)
+			if (headerKey) {
+				buttonsMessage.headerType = (ButtonType as any)[headerKey.replace('Message', '').toUpperCase()]
+				Object.assign(buttonsMessage, m)
+			} else {
+				buttonsMessage.headerType = ButtonType.EMPTY
+				Object.assign(buttonsMessage, m)
+			}
 		}
 		if ('footer' in message && !!(message as any).footer) {
 			buttonsMessage.footerText = (message as any).footer
@@ -1122,6 +1129,20 @@ export const normalizeMessageContent = (content: WAMessageContent | null | undef
 
 	return content
 }
+
+/**
+ * Whether a message stanza must carry a `<biz>` binary node to be accepted
+ * by WhatsApp — required for all interactive payloads (reply buttons,
+ * template buttons, lists and native-flow interactive messages).
+ * See {@link getBizBinaryNode} in `../WABinary/generic-utils`.
+ */
+export const shouldIncludeBizBinaryNode = (message: WAMessageContent | null | undefined): boolean =>
+	!!(
+		message?.buttonsMessage ||
+		message?.listMessage ||
+		message?.templateMessage ||
+		(message?.interactiveMessage && message.interactiveMessage.nativeFlowMessage)
+	)
 
 export const isViewOnceMessage = (content: WAMessageContent | null | undefined) => {
 	const inner = content?.ephemeralMessage?.message ?? content
