@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,7 +32,23 @@ jobs:
         if: github.event_name == 'release'
         run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
 
+      - name: Check if version is already on npm
+        id: check
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VER=$(node -p "require('./package.json').version")
+          if npm view "$NAME@$VER" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "$NAME@$VER is already on npm — nothing to publish."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "$NAME@$VER is not on npm yet."
+          fi
+
       - name: Publish to npm
+        if: steps.check.outputs.exists == 'false' && env.NODE_AUTH_TOKEN != ''
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Warn if publish was skipped
+        if: steps.check.outputs.exists == 'false' && env.NODE_AUTH_TOKEN == ''
+        run: echo "::warning title=npm publish skipped::NPM_TOKEN secret is not set, so npm publish was skipped. Add the secret or publish manually."
