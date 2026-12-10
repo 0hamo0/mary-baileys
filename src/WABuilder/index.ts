@@ -265,17 +265,21 @@ class Toolkit {
     return extractIE(text, { extract, hyperlink, citation, latex });
   }
 
-  static async resize(buffer, x, y, fit = "cover") {
+  static async resize(buffer, x, y, fit = "cover", format = "png") {
     const _s = await getSharp();
     if (!_s) return buffer;
-    return await _s(buffer)
-      .resize(x, y, {
+    try {
+      let img = _s(buffer).resize(x, y, {
         fit,
         position: "center",
         background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .png()
-      .toBuffer();
+      });
+      img = format === "jpeg" ? img.jpeg({ quality: 80 }) : img.png();
+      return await img.toBuffer();
+    } catch {
+      // never fail a message send because of a thumbnail: fall back to the original buffer
+      return buffer;
+    }
   }
 
   static async waitAllPromises(input) {
@@ -684,8 +688,8 @@ class BaseBuilder {
     return this;
   }
 
-  static async resize(buffer, x, y, fit = "cover") {
-    return await Toolkit.resize(buffer, x, y, fit);
+  static async resize(buffer, x, y, fit = "cover", format = "png") {
+    return await Toolkit.resize(buffer, x, y, fit, format);
   }
 
   static async fetchBuffer(url, options = {}, config = {}) {
@@ -750,7 +754,7 @@ class Button extends BaseBuilder {
         ? thumbnail
         : await BaseBuilder.fetchBuffer(thumbnail, {}, { silent: true });
       if (buf.length > 0) {
-        jpegThumbnail = await BaseBuilder.resize(buf, 300, 300);
+        jpegThumbnail = await BaseBuilder.resize(buf, 300, 300, "cover", "jpeg");
       }
     }
     this._data = {
@@ -1081,19 +1085,38 @@ class ButtonV2 extends BaseBuilder {
     return this;
   }
 
+  /**
+   * Sends a real image as the button header (headerType IMAGE).
+   * Accepts a URL string or a Buffer.
+   */
+  async setImage(path, options = {}) {
+    if (!path) throw new Error("Url or buffer needed");
+    const src = Buffer.isBuffer(path)
+      ? { image: path, ...options }
+      : { image: { url: path }, ...options };
+    const uploaded = await prepareWAMessageMedia(src, {
+      upload: this.#client.waUploadToServer,
+    });
+    this._data = { ...uploaded, headerType: 4 };
+    return this;
+  }
+
+  /**
+   * Sends the image as a map attachment (locationMessage header, headerType 6):
+   * WhatsApp renders the jpegThumbnail on top of the message — the classic
+   * "image as map" menu style — with the reply buttons side by side below it.
+   */
   async setLocation(thumbnail, name = "", address = "") {
-    let jpegThumbnail = null;
     if (thumbnail) {
       const buf = Buffer.isBuffer(thumbnail)
         ? thumbnail
         : await BaseBuilder.fetchBuffer(thumbnail, {}, { silent: true });
       if (buf.length > 0) {
-        jpegThumbnail = await BaseBuilder.resize(buf, 300, 300);
+        this._image = buf;
       }
     }
     this._title = name;
     this._subtitle = address;
-    this._image = jpegThumbnail;
     return this;
   }
 
@@ -1105,6 +1128,8 @@ class ButtonV2 extends BaseBuilder {
             : await BaseBuilder.fetchBuffer(this._image, {}, { silent: true }),
           300,
           300,
+          "cover",
+          "jpeg",
         )
       : null;
     const contextInfo = { ...this._contextInfo };
@@ -1129,7 +1154,6 @@ class ButtonV2 extends BaseBuilder {
                   jpegThumbnail: _thumbnail,
                 },
               }),
-          viewOnce: true,
           contextInfo,
           buttons: [...this._buttons],
         },
@@ -1144,23 +1168,9 @@ class ButtonV2 extends BaseBuilder {
       throw new Error("ButtonV2 requires at least one button");
     const msg = await this.build(jid, options);
 
+    // relayMessage attaches the <biz> node a buttonsMessage needs
     await this.#client.relayMessage(msg.key.remoteJid, msg.message, {
       messageId: msg.key.id,
-      additionalNodes: [
-        {
-          tag: "biz",
-          attrs: {},
-          content: [
-            {
-              tag: "interactive",
-              attrs: { type: "native_flow", v: "1" },
-              content: [
-                { tag: "native_flow", attrs: { v: "9", name: "mixed" } },
-              ],
-            },
-          ],
-        },
-      ],
       ...options,
     });
     return msg;

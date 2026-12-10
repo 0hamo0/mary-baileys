@@ -30,4 +30,5 @@ export * from './history-chunk-queue.js';
 export * from './meta-ai.js';
 export * from './pairing.js';
 export * from './view-once.js';
+export * from './rich-message-utils.js';
 //# sourceMappingURL=index.d.ts.map

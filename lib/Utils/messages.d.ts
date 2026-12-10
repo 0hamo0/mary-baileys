@@ -16,6 +16,13 @@ export declare const generateWAMessage: (jid: string, content: AnyMessageContent
 export declare const getContentType: (content: proto.IMessage | undefined) => keyof proto.IMessage | undefined;
 export declare const FUTURE_PROOF_MESSAGE_KEYS: readonly ["acp2SettingMessage", "associatedChildMessage", "audioStickerMessage", "botForwardedMessage", "botGroupParticipantMessage", "botInvokeMessage", "botPlatformRegistrationSuccessMessage", "botTaskMessage", "documentWithCaptionMessage", "editedMessage", "ephemeralMessage", "eventCoverImage", "groupMentionedMessage", "groupStatusMentionMessage", "groupStatusMessage", "groupStatusMessageV2", "limitSharingMessage", "lottieStickerMessage", "newsletterAdminProfileMessage", "newsletterAdminProfileMessageV2", "newsletterAdminProfileStatusMessage", "newsletterScheduledMessage", "pollCreationMessageV4", "pollCreationOptionImageMessage", "questionMessage", "questionReplyMessage", "spoilerMessage", "statusAddYours", "statusMentionMessage", "viewOnceMessage", "viewOnceMessageV2", "viewOnceMessageV2Extension"];
 export declare const normalizeMessageContent: (content: WAMessageContent | null | undefined) => WAMessageContent | undefined;
+/**
+ * Whether a message stanza must carry a `<biz>` binary node to be accepted
+ * by WhatsApp — required for all interactive payloads (reply buttons,
+ * template buttons, lists and native-flow interactive messages).
+ * See {@link getBizBinaryNode} in `../WABinary/generic-utils`.
+ */
+export declare const shouldIncludeBizBinaryNode: (message: WAMessageContent | null | undefined) => boolean;
 export declare const isViewOnceMessage: (content: WAMessageContent | null | undefined) => boolean;
 export declare const extractMessageContent: (content: WAMessageContent | undefined | null) => WAMessageContent | undefined;
 export declare const getDevice: (id: string) => "web" | "unknown" | "android" | "ios" | "desktop";
@@ -43,7 +50,7 @@ type DownloadMediaMessageContext = {
     logger: ILogger;
 };
 export declare const downloadMediaMessage: <Type extends "buffer" | "stream">(message: WAMessage, type: Type, options: MediaDownloadOptions, ctx?: DownloadMediaMessageContext) => Promise<Type extends "buffer" ? Buffer<ArrayBufferLike> : Transform>;
-export declare const assertMediaContent: (content: proto.IMessage | null | undefined) => proto.Message.IVideoMessage | proto.Message.IImageMessage | proto.Message.IAudioMessage | proto.Message.IDocumentMessage | proto.Message.IStickerMessage;
+export declare const assertMediaContent: (content: proto.IMessage | null | undefined) => proto.Message.IDocumentMessage | proto.Message.IImageMessage | proto.Message.IVideoMessage | proto.Message.IAudioMessage | proto.Message.IStickerMessage;
 export type RichHtmlTab = {
     id?: string;
     tab_header?: string;

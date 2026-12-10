@@ -56,6 +56,7 @@ import {
         prepareWAMessageMedia,
         promiseTimeout,
         sha256,
+        shouldIncludeBizBinaryNode,
         unixTimestampSeconds
 } from '../Utils'
 import { getUrlInfo } from '../Utils/link-preview'
@@ -90,6 +91,7 @@ import {
         type FullJid,
         getBinaryNodeChild,
         getBinaryNodeChildren,
+        getBizBinaryNode,
         isHostedLidUser,
         isHostedPnUser,
         isJidBot,
@@ -1494,13 +1496,23 @@ export const makeMessagesSocket = (
 
                         const normalizedForButton = normalizeMessageContent(message)
                         const buttonType = getButtonType(normalizedForButton)
+                        let alreadyHasBizNode = false
                         if (!isNewsletter && buttonType && !isStatus) {
                                 const bizNodes = getAdditionalNode(buttonType)
                                 ;(stanza.content as BinaryNode[]).push(...bizNodes)
+                                alreadyHasBizNode = true
                         }
 
                         if (additionalNodes && additionalNodes.length > 0) {
                                 ;(stanza.content as BinaryNode[]).push(...additionalNodes)
+                                alreadyHasBizNode = alreadyHasBizNode || additionalNodes.some(node => node.tag === 'biz')
+                        }
+
+                        // Button/template/list messages must carry a <biz> node or the server
+                        // silently drops them (e.g. a menu with side-by-side reply buttons).
+                        // Ported from @itsliaaa/baileys (Lia@Changes 30-01-26).
+                        if (!isNewsletter && !isStatus && !alreadyHasBizNode && shouldIncludeBizBinaryNode(normalizedForButton)) {
+                                ;(stanza.content as BinaryNode[]).push(getBizBinaryNode(normalizedForButton!))
                         }
 
                         logger.debug({ msgId }, `sending message to ${participants.length} devices`)

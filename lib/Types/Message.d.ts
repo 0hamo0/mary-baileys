@@ -300,9 +300,6 @@ export type InteractiveButtonsMessageOptions = {
     mentions?: string[];
     mentionAll?: boolean;
 };
-export type CarouselCardOptions = { image?: WAMediaUpload | { url: string }; video?: WAMediaUpload | { url: string }; text?: string; caption?: string; title?: string; subtitle?: string; footer?: string; thumbnail?: Uint8Array | Buffer; interactiveButtons?: proto.Message.InteractiveMessage.NativeFlowMessage.INativeFlowButton[]; };
-export type CarouselMessageOptions = { cards: CarouselCardOptions[]; text?: string; footer?: string; };
-export type RichResponseOptions = { code?: string; language?: string; table?: string; links?: any[]; richResponse?: any[]; latex?: string; items?: any[]; products?: any[]; posts?: any[]; title?: string; contentText?: string; footerText?: string; headerText?: string; disclaimerText?: string; imageText?: string; inlineImage?: any; inlineVideo?: any; suggested?: any[]; alignment?: any; noHeading?: boolean; tapLinkUrl?: string; };
 export type ShopMessageOptions = {
     shop: proto.Message.InteractiveMessage.ShopMessage.Surface;
     id?: string;
@@ -315,6 +312,49 @@ export type ShopMessageOptions = {
     contextInfo?: proto.IContextInfo;
     mentions?: string[];
     mentionAll?: boolean;
+};
+export type CarouselCardOptions = {
+    image?: WAMediaUpload | {
+        url: string;
+    };
+    video?: WAMediaUpload | {
+        url: string;
+    };
+    text?: string;
+    caption?: string;
+    title?: string;
+    subtitle?: string;
+    footer?: string;
+    thumbnail?: Uint8Array | Buffer;
+    interactiveButtons?: proto.Message.InteractiveMessage.NativeFlowMessage.INativeFlowButton[];
+};
+export type CarouselMessageOptions = {
+    cards: CarouselCardOptions[];
+    text?: string;
+    footer?: string;
+};
+export type RichResponseOptions = {
+    code?: string;
+    language?: string;
+    table?: string;
+    links?: any[];
+    richResponse?: any[];
+    latex?: string;
+    items?: any[];
+    products?: any[];
+    posts?: any[];
+    title?: string;
+    contentText?: string;
+    footerText?: string;
+    headerText?: string;
+    disclaimerText?: string;
+    imageText?: string;
+    inlineImage?: any;
+    inlineVideo?: any;
+    suggested?: any[];
+    alignment?: any;
+    noHeading?: boolean;
+    tapLinkUrl?: string;
 };
 export type AnyRegularMessageContent = (({
     text: string;
