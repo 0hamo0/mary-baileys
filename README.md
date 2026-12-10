@@ -50,6 +50,24 @@ await conn.relayMessage(jid, waMsg.message, { messageId: waMsg.key.id })
 
 The `ButtonV2` builder produces the same message — `new ButtonV2(conn)` with `setLocation(thumbnail, name, address)` (map header), `setImage(path)` (real image header) or `setThumbnail(path)`, then `addButton(text, id)` and `send(jid)`. The convenience API also accepts `{ location, buttons }` / `{ image, caption, buttons }` on `sendMessage`. See `Example/buttons-map.ts`.
 
+## Voice calls (VoIP)
+
+This package ships an integrated WhatsApp VoIP module (vendored `baileys-caller`, MIT — see `NOTICE-VOIP.md`) that lets a bot **place and join voice/video calls and stream audio into them** — including group calls and lightweight voice chats, with a queue/playlist for music playback.
+
+```js
+import { makeVoipClient } from '@mary-network/mary-baileys/voip'
+
+const voip = await makeVoipClient(sock)            // attach to an existing socket
+const call = await voip.callGroup('120363xxx@g.us', {
+  audioSource: './song.mp3',                        // or playlist: [...] with endWhenQueueEmpty
+  isLightWeight: true                               // voice chat without ringing everyone
+})
+call.enqueue('./next.mp3')                          // queue the next track
+call.skip(); call.nowPlaying(); call.end()
+```
+
+Also available: `voip.call(number, opts)` for 1:1 calls, `voip.joinGroupCall(invite, opts)` to join an ongoing group call, and `ActiveCall.mute()`. Requires Node 20+, `ffmpeg` on PATH (or pass `ffmpegPath`), and outbound UDP to WhatsApp relays. The optional `@roamhq/wrtc` dependency provides the media relay transport.
+
 ## Install
 ```bash
 npm install @mary-network/mary-baileys
