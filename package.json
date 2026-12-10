@@ -1,5 +1,5 @@
 {
-  "name": "mary-baileys",
+  "name": "@mary-network/mary-baileys",
   "type": "module",
   "version": "2.0.1",
   "description": "An extended Baileys fork combining toxic-baileys capabilities with additional interactive messaging and rich response features.",
@@ -54,6 +54,9 @@
     "NOTICE-ITSLIAAA.md",
     "LICENSE-ITSLIAAA"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build:all": "npm run build && npm run build:docs",
     "build:docs": "typedoc",

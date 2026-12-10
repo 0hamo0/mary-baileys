@@ -25,7 +25,7 @@ Original MIT license and notice files are retained, including `LICENSE-ITSLIAAA`
 Reply buttons (side by side) with an image shown as a map attachment — a `buttonsMessage` whose header is a `locationMessage` carrying a `jpegThumbnail`. `relayMessage` attaches the `<biz>` node WhatsApp requires for button messages automatically.
 
 ```js
-import { generateWAMessageFromContent } from 'mary-baileys'
+import { generateWAMessageFromContent } from '@mary-network/mary-baileys'
 
 const contentMsg = {
     locationMessage: {                 // image as a map attachment
@@ -52,9 +52,9 @@ The `ButtonV2` builder produces the same message — `new ButtonV2(conn)` with `
 
 ## Install
 ```bash
-npm install mary-baileys
+npm install @mary-network/mary-baileys
 ```
 ```js
-import makeWASocket from 'mary-baileys'
+import makeWASocket from '@mary-network/mary-baileys'
 ```
 Node.js 20 or newer. WhatsApp client support can vary; test on a non-critical account before production use. This package has not yet been validated in a live WhatsApp session.
