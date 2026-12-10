@@ -1,7 +1,7 @@
 {
   "name": "@mary-network/mary-baileys",
   "type": "module",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "An extended Baileys fork combining toxic-baileys capabilities with additional interactive messaging and rich response features.",
   "keywords": [
     "whatsapp",
@@ -40,11 +40,17 @@
       "import": "./lib/index.js",
       "default": "./lib/index.js"
     },
+    "./voip": {
+      "types": "./voip/dist/index.d.ts",
+      "import": "./voip/index.js",
+      "default": "./voip/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
     "lib/**/*",
+    "voip/**/*",
     "WAProto/**/*",
     "engine-requirements.js",
     "Example/**/*",
@@ -104,6 +110,7 @@
     "typescript": "^5.7.2"
   },
   "optionalDependencies": {
+    "@roamhq/wrtc": "^0.10.0",
     "jimp": "^0.16.13",
     "link-preview-js": "^3.0.0",
     "sharp": "^0.34.2"
